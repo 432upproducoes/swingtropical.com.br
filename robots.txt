@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+Disallow: /admin.html
+Disallow: /admin.css
+Disallow: /admin.js
+Disallow: /config.js
+
+Sitemap: https://swingtropical.com.br/sitemap.xml
