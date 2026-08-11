@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Painel Admin • SwingTropical</title>
+
+  <!-- Favicon (site + admin) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%237c4dff'/%3E%3Cstop offset='1' stop-color='%2335c6ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='29' fill='%23ffffff' stroke='%23ffd000' stroke-width='2'/%3E%3Ctext x='32' y='39' text-anchor='middle' font-family='Arial, sans-serif' font-size='22' font-weight='800' fill='url(%23g)'%3EST%3C/text%3E%3C/svg%3E">
+
+  <!-- CSS único (não duplique) -->
+  <link rel="stylesheet" href="admin.css?v=20260214-FAIXA" />
+
+  <!-- Supabase (UMD) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+
+  <!-- Config + Admin JS (um de cada) -->
+  <script defer src="config.js?v=20260214-FAIXA"></script>
+  <script defer src="admin.js?v=20260214-FAIXA"></script>
+</head>
+
+<body>
+  <noscript>Este painel precisa de JavaScript habilitado.</noscript>
+
+  <!-- LOGIN -->
+  <section class="shell" id="loginScreen">
+    <div class="card">
+      <div class="brand">
+        <div class="logo">ST</div>
+        <div>
+          <h1>Painel Administrativo</h1>
+          <p>Login para editar o site e ver os leads.</p>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" id="tabPassword" type="button">Usuário/Senha</button>
+        <button class="tab" id="tabMagic" type="button">Link mágico</button>
+      </div>
+
+      <div id="panelPassword">
+        <form id="loginForm">
+          <label>Usuário (ou e-mail)</label>
+          <input id="userInput" autocomplete="username" placeholder="ex: admin1" />
+
+          <label>Senha</label>
+          <input id="passwordInput" type="password" autocomplete="current-password" placeholder="******" />
+
+          <button class="btn primary" type="submit">Entrar</button>
+        </form>
+      </div>
+
+      <div id="panelMagic" style="display:none;">
+        <label>E-mail (real)</label>
+        <input id="magicEmailInput" type="email" autocomplete="email" placeholder="ex: roxanna.cbr@gmail.com" />
+        <button class="btn primary" id="magicBtn" type="button">Enviar link</button>
+        <p class="hint">Dica: use o link mais recente do Gmail e abra no Safari (não no navegador interno).</p>
+      </div>
+
+      <p class="help" id="loginHelp"></p>
+    </div>
+  </section>
+
+  <!-- PENDENTE -->
+  <section class="shell hidden" id="pendingScreen">
+    <div class="card">
+      <h2>Acesso pendente</h2>
+      <p>Você está logado, mas ainda não foi aprovado como administrador.</p>
+      <p class="hint">Conta: <b id="pendingEmail"></b></p>
+
+      <div class="row">
+        <button class="btn primary" id="requestAccessBtn" type="button">Solicitar acesso</button>
+        <button class="btn" id="logoutBtn" type="button">Sair</button>
+      </div>
+
+      <p class="help" id="pendingMsg"></p>
+    </div>
+  </section>
+
+  <!-- PAINEL -->
+  <section class="shell hidden" id="adminPanel">
+    <header class="topbar">
+      <div class="brand mini">
+        <div class="logo">ST</div>
+        <div>
+          <div class="title">SwingTropical Admin</div>
+          <div class="sub" id="whoami"></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <button class="btn" id="previewBtn" type="button">Ver site</button>
+        <button class="btn" id="logoutBtn2" type="button">Sair</button>
+      </div>
+    </header>
+
+    <nav class="nav" id="adminNav">
+      <button class="nav-tab active" data-tab="images" type="button">Imagens</button>
+      <button class="nav-tab" data-tab="packages" type="button">Pacotes</button>
+      <button class="nav-tab" data-tab="contact" type="button">Contato</button>
+      <button class="nav-tab" data-tab="texts" type="button">Textos</button>
+      <button class="nav-tab" data-tab="leads" type="button">Leads</button>
+      <button class="nav-tab" data-tab="config" type="button">Config</button>
+    </nav>
+
+    <main class="main">
+      <!-- IMAGENS -->
+      <div class="tab-content active" id="tab-images">
+        <div class="card">
+          <h3>Imagens</h3>
+
+          <div class="grid2">
+            <div>
+              <label>Hero (URL)</label>
+              <input id="heroImage" type="url" placeholder="https://..." />
+              <div class="row">
+                <input id="heroFile" type="file" accept="image/*" />
+                <button class="btn" id="uploadHeroBtn" type="button">Upload</button>
+              </div>
+              <img class="preview" id="heroPreview" alt="" />
+            </div>
+
+            <div>
+              <label>Logo (URL)</label>
+              <input id="logoUrl" type="url" placeholder="https://..." />
+              <div class="row">
+                <input id="logoFile" type="file" accept="image/*" />
+                <button class="btn" id="uploadLogoBtn" type="button">Upload</button>
+              </div>
+              <img class="preview" id="logoPreview" alt="" />
+            </div>
+          </div>
+
+          <hr class="sep" />
+
+          <h4>Galeria</h4>
+          <div id="galleryInputs"></div>
+
+          <div class="row">
+            <button class="btn primary" id="saveImagesBtn" type="button">Salvar imagens</button>
+          </div>
+
+          <p class="hint">Upload vai para o bucket <b>site-images</b>.</p>
+        </div>
+      </div>
+
+      <!-- PACOTES -->
+      <div class="tab-content" id="tab-packages">
+        <div class="card">
+          <h3>Pacotes</h3>
+          <div id="packagesContainer"></div>
+          <div class="row">
+            <button class="btn primary" id="savePackagesBtn" type="button">Salvar pacotes</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTATO -->
+      <div class="tab-content" id="tab-contact">
+        <div class="card">
+          <h3>Contato</h3>
+
+          <label>WhatsApp</label>
+          <input id="whatsapp" placeholder="55119..." />
+
+          <label>E-mail</label>
+          <input id="email" type="email" />
+
+          <label>Instagram</label>
+          <input id="instagram" placeholder="@swingtropical.oficial" />
+
+          <div class="row">
+            <button class="btn primary" id="saveContactBtn" type="button">Salvar contato</button>
+            <button class="btn" id="testWhatsBtn" type="button">Testar WhatsApp</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TEXTOS -->
+      <div class="tab-content" id="tab-texts">
+        <div class="card">
+          <h3>Textos</h3>
+
+          <label>Headline</label>
+          <input id="headline" />
+
+          <label>Subheadline</label>
+          <input id="subheadline" />
+
+          <label>Sobre</label>
+          <textarea id="aboutText" rows="6"></textarea>
+
+          <hr class="sep" />
+
+          <label>Badge urgência</label>
+          <input id="urgencyBadge" />
+
+          <label>Texto promo</label>
+          <input id="promoText" />
+
+          <label class="check">
+            <input id="showPromo" type="checkbox" />
+            Mostrar barra de promoção
+          </label>
+
+          <hr class="sep" />
+
+          <h4>Depoimentos</h4>
+          <div id="testimonialsContainer"></div>
+
+          <div class="row">
+            <button class="btn primary" id="saveTextsBtn" type="button">Salvar textos</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEADS -->
+      <div class="tab-content" id="tab-leads">
+        <div class="card">
+          <h3>Leads</h3>
+
+          <div class="row" style="flex-wrap:wrap;">
+            <select id="leadStatusFilter">
+              <option value="">Todos</option>
+              <option value="Novo">Novo</option>
+              <option value="Em contato">Em contato</option>
+              <option value="Fechado">Fechado</option>
+              <option value="Perdido">Perdido</option>
+            </select>
+
+            <button class="btn primary" id="reloadLeadsBtn" type="button">Recarregar</button>
+          </div>
+
+          <div id="leadsList" style="margin-top:12px;"></div>
+
+          <p class="hint">Se estiver vazio, é porque ainda não chegou lead (ou a tabela <b>public.leads</b> não foi criada).</p>
+        </div>
+      </div>
+
+      <!-- CONFIG -->
+      <div class="tab-content" id="tab-config">
+        <div class="card">
+          <h3>Configurações</h3>
+
+          <div class="row">
+            <button class="btn" id="exportBtn" type="button">Exportar JSON</button>
+            <input id="importFile" type="file" accept="application/json" />
+            <button class="btn" id="importBtn" type="button">Importar JSON</button>
+            <button class="btn danger" id="resetBtn" type="button">Reset padrão</button>
+          </div>
+
+          <hr class="sep" />
+
+          <h4>Admin (aprovação)</h4>
+          <p class="hint">Se alguém logar e aparecer “Acesso pendente”, você aprova por aqui (quando você for SuperAdmin).</p>
+
+          <div id="superAdminBox" class="hidden">
+            <div class="row">
+              <button class="btn primary" id="reloadRequestsBtn" type="button">Recarregar solicitações</button>
+            </div>
+            <div id="requestsList" style="margin-top:10px;"></div>
+          </div>
+
+          <p class="help" id="configMsg"></p>
+        </div>
+      </div>
+
+    </main>
+  </section>
+</body>
+</html>
